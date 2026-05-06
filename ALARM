@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Spotify Music Alarm Clock</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  background:#000;
+}
+
+/* Animated Background */
+
+.bg{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:linear-gradient(
+    45deg,
+    #1db954,
+    #191414,
+    #00c6ff,
+    #8e2de2
+  );
+  background-size:400% 400%;
+  animation:bgMove 12s infinite alternate;
+  filter:blur(60px);
+  opacity:0.8;
+}
+
+@keyframes bgMove{
+
+  0%{
+    background-position:left;
+  }
+
+  100%{
+    background-position:right;
+  }
+
+}
+
+/* Glass Container */
+
+.container{
+  position:relative;
+  width:430px;
+  padding:25px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(15px);
+  color:white;
+  text-align:center;
+  z-index:2;
+}
+
+/* Title */
+
+h1{
+  margin-bottom:15px;
+}
+
+/* Clock */
+
+.time{
+  font-size:60px;
+  font-weight:bold;
+}
+
+.date{
+  margin-bottom:20px;
+}
+
+/* Inputs */
+
+input,
+select{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border:none;
+  border-radius:12px;
+  outline:none;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  font-size:16px;
+}
+
+option{
+  color:black;
+}
+
+/* Buttons */
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  font-size:16px;
+  transition:0.3s;
+}
+
+button:hover{
+  background:rgba(255,255,255,0.35);
+}
+
+/* Settings */
+
+.settings{
+  display:none;
+  margin-top:15px;
+}
+
+/* Status */
+
+.status{
+  margin-top:15px;
+  color:#90ee90;
+  font-size:16px;
+}
+
+/* Music Card */
+
+.music-card{
+  margin-top:20px;
+  padding:15px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.1);
+}
+
+.music-title{
+  font-size:18px;
+  margin-bottom:10px;
+}
+
+/* Wave Motion */
+
+.wave-container{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  gap:6px;
+  height:70px;
+  margin-top:20px;
+}
+
+.wave{
+  width:8px;
+  height:20px;
+  border-radius:20px;
+  background:white;
+  animation:wave 1s infinite ease-in-out;
+}
+
+/* Animation Delays */
+
+.wave:nth-child(1){
+  animation-delay:0s;
+}
+
+.wave:nth-child(2){
+  animation-delay:0.1s;
+}
+
+.wave:nth-child(3){
+  animation-delay:0.2s;
+}
+
+.wave:nth-child(4){
+  animation-delay:0.3s;
+}
+
+.wave:nth-child(5){
+  animation-delay:0.4s;
+}
+
+.wave:nth-child(6){
+  animation-delay:0.5s;
+}
+
+.wave:nth-child(7){
+  animation-delay:0.6s;
+}
+
+@keyframes wave{
+
+  0%{
+    height:15px;
+    opacity:0.5;
+  }
+
+  50%{
+    height:65px;
+    opacity:1;
+  }
+
+  100%{
+    height:15px;
+    opacity:0.5;
+  }
+
+}
+
+/* Hidden */
+
+.hidden{
+  display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Background -->
+
+<div class="bg"></div>
+
+<!-- Main Container -->
+
+<div class="container">
+
+<h1>Spotify Alarm Clock</h1>
+
+<!-- Clock -->
+
+<div class="time" id="time">
+00:00:00
+</div>
+
+<div class="date" id="date">
+Loading...
+</div>
+
+<!-- Open Settings -->
+
+<button onclick="toggleSettings()">
+⚙ Open Settings
+</button>
+
+<!-- Settings -->
+
+<div class="settings" id="settings">
+
+<input type="time" id="alarmTime">
+
+<!-- Music Selection -->
+
+<select id="musicSelect">
+
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+Chill Morning Music
+</option>
+
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">
+Relax Beat
+</option>
+
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">
+Soft Piano
+</option>
+
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3">
+Wake Up Mix
+</option>
+
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3">
+Energy Music
+</option>
+
+</select>
+
+<!-- Buttons -->
+
+<button onclick="setAlarm()">
+🔔 Set Music Alarm
+</button>
+
+<button onclick="testMusic()">
+🎵 Test Music
+</button>
+
+</div>
+
+<!-- Stop Alarm -->
+
+<button onclick="stopAlarm()">
+🛑 Stop Alarm
+</button>
+
+<!-- Status -->
+
+<div class="status" id="status">
+No Alarm Set
+</div>
+
+<!-- Music Card -->
+
+<div class="music-card">
+
+<div class="music-title">
+🎶 Current Music
+</div>
+
+<div id="musicName">
+No Music Selected
+</div>
+
+</div>
+
+<!-- Wave Motion -->
+
+<div class="wave-container hidden" id="waveMotion">
+
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+
+</div>
+
+</div>
+
+<!-- Audio -->
+
+<audio id="audio" loop></audio>
+
+<script>
+
+/* Variables */
+
+let alarmTime = "";
+let ringing = false;
+
+/* Live Clock */
+
+function updateClock(){
+
+  const now = new Date();
+
+  let h = String(now.getHours()).padStart(2,'0');
+  let m = String(now.getMinutes()).padStart(2,'0');
+  let s = String(now.getSeconds()).padStart(2,'0');
+
+  document.getElementById("time").innerHTML =
+    `${h}:${m}:${s}`;
+
+  document.getElementById("date").innerHTML =
+    now.toDateString();
+
+  /* Alarm Check */
+
+  if(`${h}:${m}` === alarmTime && !ringing){
+
+    const audio =
+      document.getElementById("audio");
+
+    audio.play();
+
+    document.getElementById("status").innerHTML =
+      "⏰ Music Alarm Ringing!";
+
+    document.getElementById("waveMotion")
+      .classList.remove("hidden");
+
+    ringing = true;
+  }
+
+}
+
+setInterval(updateClock,1000);
+
+/* Toggle Settings */
+
+function toggleSettings(){
+
+  const settings =
+    document.getElementById("settings");
+
+  settings.style.display =
+    settings.style.display === "block"
+    ? "none"
+    : "block";
+
+}
+
+/* Set Alarm */
+
+function setAlarm(){
+
+  alarmTime =
+    document.getElementById("alarmTime").value;
+
+  if(alarmTime === ""){
+
+    alert("Please Select Alarm Time");
+
+    return;
+  }
+
+  const music =
+    document.getElementById("musicSelect");
+
+  const selectedMusic =
+    music.value;
+
+  const selectedName =
+    music.options[music.selectedIndex].text;
+
+  const audio =
+    document.getElementById("audio");
+
+  audio.src = selectedMusic;
+
+  ringing = false;
+
+  document.getElementById("status").innerHTML =
+    `🔔 Alarm Set For ${alarmTime}`;
+
+  document.getElementById("musicName").innerHTML =
+    selectedName;
+
+}
+
+/* Test Music */
+
+function testMusic(){
+
+  const music =
+    document.getElementById("musicSelect");
+
+  const selectedMusic =
+    music.value;
+
+  const selectedName =
+    music.options[music.selectedIndex].text;
+
+  const audio =
+    document.getElementById("audio");
+
+  audio.pause();
+
+  audio.currentTime = 0;
+
+  audio.src = selectedMusic;
+
+  audio.load();
+
+  audio.play()
+  .then(() => {
+
+    document.getElementById("status").innerHTML =
+      "🎵 Playing Music";
+
+    document.getElementById("musicName").innerHTML =
+      selectedName;
+
+    document.getElementById("waveMotion")
+      .classList.remove("hidden");
+
+  })
+  .catch((error) => {
+
+    console.log(error);
+
+  });
+
+}
+
+/* Stop Alarm */
+
+function stopAlarm(){
+
+  const audio =
+    document.getElementById("audio");
+
+  audio.pause();
+
+  audio.currentTime = 0;
+
+  ringing = false;
+
+  document.getElementById("status").innerHTML =
+    "🛑 Alarm Stopped";
+
+  document.getElementById("waveMotion")
+    .classList.add("hidden");
+
+}
+
+updateClock();
+
+</script>
+
+</body>
+</html>
